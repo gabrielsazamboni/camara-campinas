@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bairros · Câmara Municipal de Campinas — atividade legislativa</title>
+<meta name="description" content="O que os vereadores pediram à Prefeitura em cada bairro e o que já teve resposta.">
+<meta property="og:title" content="Bairros">
+<meta property="og:description" content="O que os vereadores pediram à Prefeitura em cada bairro e o que já teve resposta.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Câmara Municipal de Campinas — atividade legislativa">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://gabrielsazamboni.github.io/camara-campinas/bairros.html">
+<meta property="og:url" content="https://gabrielsazamboni.github.io/camara-campinas/bairros.html">
+<meta property="og:image" content="https://gabrielsazamboni.github.io/camara-campinas/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="pagina.css?v=252889f7">
+<script src="pagina.js?v=252889f7"></script>
+<script src="lista.js?v=252889f7" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<div class="faixa"></div>
+<header><div class="wrap">
+<nav class="site" aria-label="Seções do site"><a href="index.html">Início</a><a href="vereadores.html">Vereadores</a><a href="bairros.html" aria-current="page">Bairros</a><a href="projetos/index.html">Projetos</a><a href="semana/index.html">Semanas</a><a href="glossario/index.html">Glossário</a><a href="sobre.html">Sobre</a><button id="tema" type="button" hidden></button></nav>
+<div id="controles"></div>
+</div></header>
+<main class="wrap" id="conteudo">
+<h1>Bairros</h1>
+<p>O que os vereadores pediram à Prefeitura em cada bairro e o que já teve resposta.</p>
+<p class="meta"><span id="meta"></span><a href="#como-ler">Como ler os números</a></p>
+<div id="main"><noscript><p class="aviso">Esta página precisa de JavaScript. Sem ele, você pode ler os
+<a href="semana/index.html">resumos semanais</a> e a página <a href="projetos/index.html">Projetos</a>.</p></noscript></div>
+<p class="note" id="como-ler"><b>Como ler.</b> Contam as indicações cuja ementa cita o bairro; as que citam dois contam nos dois.
+<b>Respondidos em até 30 ou 60 dias</b>: só entram pedidos apresentados há pelo menos esse tempo; com menos de 10 pedidos nessa conta, a porcentagem muda muito a cada resposta e o bairro vai para o fim da ordenação. Resposta não significa pedido atendido.
+Mais pedidos não significa mais problemas: depende também de quais vereadores atuam no bairro.</p>
+</main>
+<footer class="wrap"><p>Página gerada em 02/01/2027 a partir dos dados públicos do SAPL, por um projeto independente, sem vínculo com a Câmara. <a href="glossario/index.html">Glossário</a> · <a href="sobre.html">Sobre os dados</a></p></footer>
+<script>
+addEventListener("DOMContentLoaded",()=>carrega("bairros.json",d=>{
+  const num=n=>n.toLocaleString("pt-BR"), nome=(a,b)=>a.nome.localeCompare(b.nome,"pt-BR");
+  const pct=([r,n])=>n?`${Math.round(100*r/n)}% (${num(r)} de ${num(n)})`:"—";
+  const taxaHtml=(b,p,cls)=>{ const [r,n]=b.prazos[p];
+    return `<div class="taxa"><span class="${cls}">Respondidos em ${p} dias</span><b>${pct([r,n])}</b><div class="medida"><i style="width:${n?100*r/n:0}%"></i></div></div>`; };
+  // com poucos pedidos a porcentagem varia demais: na ordenação, esses bairros vão para o fim
+  const taxa=(b,p)=>b.prazos[p][1]>=d.minimo?b.prazos[p][0]/b.prazos[p][1]:-1, porPrazo=p=>(a,b)=>taxa(b,p)-taxa(a,p)||nome(a,b);
+  $("#meta").textContent=`Desde ${br(d.since)} · ${num(d.pedidos)} indicações na cidade; respondidas em até 30 dias: ${pct(d.prazos[30])}; em até 60: ${pct(d.prazos[60])} · `;
+  $("#main").className="bairros";
+  lista({itens:d.bairros, busca:"Buscar bairro", buscavel:b=>b.nome,
+    vazio:"Nenhum bairro encontrado. Só aparecem os citados em indicações do período.",
+    ordens:{pedidos:["Mais pedidos",(a,b)=>b.pedidos-a.pedidos||nome(a,b)], nome:["Por nome",nome],
+      p30:["Mais respostas em 30 dias",porPrazo(30)], p60:["Mais respostas em 60 dias",porPrazo(60)]},
+    linha:(b,hl)=>`<a class="row" href="${esc(b.pagina)}"><div>
+      <div class="nm"><span>${esc(b.nome)}${b.distrito?' <span class="pt">distrito, sem bairro informado</span>':""}</span>
+      <span class="pt nq ${hl("pedidos")}">${num(b.pedidos)} ${b.pedidos===1?"pedido":"pedidos"}</span></div>
+      ${taxaHtml(b,30,hl("p30"))}${taxaHtml(b,60,hl("p60"))}</div></a>`});
+}));
+</script>
+</body>
+</html>

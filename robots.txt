@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gabrielsazamboni.github.io/camara-campinas/sitemap.xml

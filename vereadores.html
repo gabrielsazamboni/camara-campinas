@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vereadores · Câmara Municipal de Campinas — atividade legislativa</title>
+<meta name="description" content="Presença, votos, proposições e falas de cada vereador.">
+<meta property="og:title" content="Vereadores">
+<meta property="og:description" content="Presença, votos, proposições e falas de cada vereador.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Câmara Municipal de Campinas — atividade legislativa">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://gabrielsazamboni.github.io/camara-campinas/vereadores.html">
+<meta property="og:url" content="https://gabrielsazamboni.github.io/camara-campinas/vereadores.html">
+<meta property="og:image" content="https://gabrielsazamboni.github.io/camara-campinas/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="pagina.css?v=252889f7">
+<script src="pagina.js?v=252889f7"></script>
+<script src="lista.js?v=252889f7" defer></script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<div class="faixa"></div>
+<header><div class="wrap">
+<nav class="site" aria-label="Seções do site"><a href="index.html">Início</a><a href="vereadores.html" aria-current="page">Vereadores</a><a href="bairros.html">Bairros</a><a href="projetos/index.html">Projetos</a><a href="semana/index.html">Semanas</a><a href="glossario/index.html">Glossário</a><a href="sobre.html">Sobre</a><button id="tema" type="button" hidden></button></nav>
+<div id="controles"></div>
+</div></header>
+<main class="wrap" id="conteudo">
+<h1>Vereadores</h1>
+<p class="meta"><span id="meta"></span><a href="#como-ler">Como ler os números</a></p>
+<div id="main"><noscript><p class="aviso">Esta página precisa de JavaScript. Sem ele, você pode ler os
+<a href="semana/index.html">resumos semanais</a> e a página <a href="projetos/index.html">Projetos</a>.</p></noscript></div>
+<p class="note" id="como-ler"><b>Como ler.</b> <b>Presença</b>: consta na lista de presença, sobre as reuniões em que exercia o cargo (licenças não contam como falta).
+<b>Ausente c/ presença</b>: marcado "Ausente" numa votação nominal de reunião em que consta como presente — pode ser saída do plenário ou falha de registro; confira no SAPL.
+<b>Divergência</b>: voto Sim/Não contrário à maioria dos colegas do mesmo partido (filiação no dia da votação) na mesma votação, com ao menos 2 colegas votando.
+<b>Proposições</b> excluem indicações, requerimentos e outros pedidos, contados à parte.</p>
+</main>
+<footer class="wrap"><p>Página gerada em 02/01/2027 a partir dos dados públicos do SAPL, por um projeto independente, sem vínculo com a Câmara. <a href="glossario/index.html">Glossário</a> · <a href="sobre.html">Sobre os dados</a></p></footer>
+<script>
+addEventListener("DOMContentLoaded",()=>carrega("vereadores.json",d=>{
+  // links antigos (?id=123) levam à página própria do vereador
+  const id=new URLSearchParams(location.search).get("id"), v=id&&d.vereadores.find(v=>String(v.id)===id);
+  if(v) return location.replace(v.pagina);
+  const iniciais=n=>n.split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+  const retrato=v=>`<div class="av" aria-hidden="true">${esc(iniciais(v.nome))}${
+    v.foto?`<img src="${esc(v.foto)}" alt="" loading="lazy" style="${esc(v.foto_estilo)}">`:""}</div>`;
+  const partido=v=>v.partido_logo?`<img class="logo" src="${esc(v.partido_logo)}" alt="${esc(v.partido)}" title="${esc(v.partido)}" loading="lazy">`:esc(v.partido);
+  const num=x=>typeof x==="number"?x.toLocaleString("pt-BR"):x;
+  const pres=v=>v.sessoes?v.presente/v.sessoes:2;                     // sem reunião no período: por último
+  const nome=(a,b)=>a.nome.localeCompare(b.nome,"pt-BR"), mais=k=>(a,b)=>b[k]-a[k]||nome(a,b);
+  $("#meta").textContent=`Desde ${br(d.since)} · ${d.sessoes} reuniões com lista de presença · ${d.vereadores.length} parlamentares, com suplentes · `;
+  lista({itens:d.vereadores, busca:"Nome ou partido", vazio:"Ninguém encontrado.", buscavel:v=>v.nome+" "+v.partido,
+    ordens:{nome:["Por nome",nome], presente:["Menor presença",(a,b)=>pres(a)-pres(b)||nome(a,b)],
+      ausente_com_presenca:["Mais ausências c/ presença",mais("ausente_com_presenca")], divergencias:["Mais divergências",mais("divergencias")],
+      proposicoes:["Mais proposições",mais("proposicoes")], pedidos:["Mais indicações/req.",mais("pedidos")], falas:["Mais falas",mais("falas")]},
+    linha:(v,hl)=>`<a class="row" href="${esc(v.pagina)}">${retrato(v)}<div>
+      <div class="nm"><span>${esc(v.nome)}</span><span class="pt">${partido(v)}</span></div><div class="st">${[
+        ["presente","Presença",v.sessoes?`${v.presente}/${v.sessoes}`:"—"], ["nominais","Votos nominais",v.nominais],
+        ["ausente_com_presenca","Ausente c/ presença",v.ausente_com_presenca], ["divergencias","Divergências",v.divergencias],
+        ["proposicoes","Proposições",v.proposicoes], ["pedidos","Indicações/req.",v.pedidos], ["falas","Falas",v.falas],
+      ].map(([k,n,x])=>`<span class="${hl(k)}"><b>${num(x)}</b>${n}</span>`).join("")}</div></div></a>`});
+}));
+</script>
+</body>
+</html>
